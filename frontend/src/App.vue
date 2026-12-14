@@ -1,14 +1,18 @@
 <script setup lang="ts">
+import AppHeader from './components/AppHeader.vue'
+import AppFooter from './components/AppFooter.vue'
 import ExperimentView from './views/ExperimentView.vue'
+
 </script>
 
 <template>
-  <main class="container">
-    <header class="app-header">
-      <h1>Indukcja super-reduktów z rozproszonych tablic decyzyjnych</h1>
-      <p class="subtitle">Algorytm zachłanny G<sub>0</sub> (α = 0) • Podział horyzontalny</p>
-    </header>
+  <div class="app-shell">
+    <AppHeader />
 
-    <ExperimentView />
-  </main>
+    <main class="app-main">
+      <ExperimentView />
+    </main>
+
+    <AppFooter />
+  </div>
 </template>

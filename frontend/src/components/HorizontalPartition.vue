@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { getSubtableExportUrl } from '../api/datasetApi'
 import MathFormula from './MathFormula.vue'
 import type { PartitionRequest, PartitionResponse } from '../types/experiment'
+import { Copy, Check } from '@lucide/vue'
 
 defineProps<{
   datasetId: string
@@ -21,6 +22,8 @@ const subtableCount = ref<number>(4)
 const rowPercentage = ref<number>(30)
 const seedInput = ref<string>('')
 
+const copied = ref<boolean>(false)
+
 function submitPartition(): void {
   emit('partition', {
     subtableCount: Number(subtableCount.value),
@@ -28,6 +31,16 @@ function submitPartition(): void {
     seed: seedInput.value !== '' ? Number(seedInput.value) : null
   })
 }
+
+async function copySeed(seed: number | string | null | undefined): Promise<void> {
+  if (seed === null || seed === undefined) return
+  await navigator.clipboard.writeText(String(seed))
+  copied.value = true
+  setTimeout(() => {
+    copied.value = false
+  }, 1500)
+}
+
 </script>
 
 <template>
@@ -63,7 +76,18 @@ function submitPartition(): void {
       <p class="meta-info">
         Wygenerowano <strong>{{ partitionResult.subtableCount }}</strong> podtablic po
         <strong>{{ partitionResult.rowPercentage }}%</strong> wierszy
-        (użyty seed: <code>{{ partitionResult.usedSeed }}</code>).
+        (użyty seed: <code>{{ partitionResult.usedSeed }}</code>)
+        <button
+          type="button"
+          class="copy-btn"
+          :class="{ 'is-copied': copied }"
+          :title="copied ? 'Skopiowano!' : 'Kopiuj seed do schowka'"
+          @click="copySeed(partitionResult.usedSeed)"
+        >
+          <Copy v-if="!copied" :size="15" />
+          <Check v-else :size="15" />
+          <span v-if="copied">Skopiowano</span>
+        </button>
       </p>
 
       <div class="table-wrapper">

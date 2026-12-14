@@ -10,9 +10,11 @@ defineProps<{
 
 const emit = defineEmits<{
   (e: 'upload', file: File): void
+  (e: 'load-example'): void
 }>()
 
 const selectedFile = ref<File | null>(null)
+const hoveredCol = ref<string | null>(null)
 
 function onFileChange(event: Event): void {
   const target = event.target as HTMLInputElement
@@ -86,21 +88,47 @@ function submitUpload(): void {
       <details class="details-block">
         <summary>Podgląd oczyszczonej tablicy (pierwsze {{ dataset.previewRows.length }} wierszy)</summary>
         <div class="table-wrapper">
-          <table>
+          <table class="preview-table" @mouseleave="hoveredCol = null">
             <thead>
               <tr>
-                <th>#</th>
-                <th v-for="attr in dataset.attributes" :key="attr.code">
+                <th><MathFormula formula="U \setminus A" /></th>
+                <th
+                  v-for="attr in dataset.attributes"
+                  :key="attr.code"
+                  :title="attr.originalName"
+                  :class="{ 'col-hover': hoveredCol === attr.code }"
+                  @mouseenter="hoveredCol = attr.code"
+                >
                   <MathFormula :formula="attr.code" />
                 </th>
-                <th><MathFormula formula="d" /></th>
+                <th
+                  :title="dataset.originalDecisionHeader"
+                  :class="{ 'col-hover': hoveredCol === 'd' }"
+                  @mouseenter="hoveredCol = 'd'"
+                >
+                  <MathFormula formula="d" />
+                </th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="row in dataset.previewRows" :key="row.originalIndex">
-                <td>{{ row.originalIndex }}</td>
-                <td v-for="(val, idx) in row.values" :key="idx">{{ val }}</td>
-                <td><strong>{{ row.decision }}</strong></td>
+                <td class="object-cell" @mouseenter="hoveredCol = null">
+                  <strong><MathFormula :formula="`x_{${row.originalIndex + 1}}`" /></strong>
+                </td>
+                <td
+                  v-for="(val, idx) in row.values"
+                  :key="idx"
+                  :class="{ 'col-hover': hoveredCol === dataset.attributes[idx]?.code }"
+                  @mouseenter="hoveredCol = dataset.attributes[idx]?.code ?? null"
+                >
+                  {{ val }}
+                </td>
+                <td
+                  :class="{ 'col-hover': hoveredCol === 'd' }"
+                  @mouseenter="hoveredCol = 'd'"
+                >
+                  <strong>{{ row.decision }}</strong>
+                </td>
               </tr>
             </tbody>
           </table>

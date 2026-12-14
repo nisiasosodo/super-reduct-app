@@ -45,7 +45,9 @@ public class HorizontalPartitioner {
             throw new IllegalArgumentException("Procent wierszy podtablicy musi wynosić 30%, 40%, 50% lub 60%.");
         }
 
-        long effectiveSeed = (seed != null) ? seed : new Random().nextLong();
+        long effectiveSeed = (seed != null)
+                ? seed
+                : java.util.concurrent.ThreadLocalRandom.current().nextLong(0L, 9_007_199_254_740_991L);
         Random random = new Random(effectiveSeed);
 
         int totalRows = sourceTable.rowCount();

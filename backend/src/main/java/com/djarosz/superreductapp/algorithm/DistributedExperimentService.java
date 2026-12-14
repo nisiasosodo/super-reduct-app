@@ -30,7 +30,7 @@ public class DistributedExperimentService {
             int localReductsUnionCardinality,   // |U P_j|
             boolean sharedSmallerThanSum,       // |P| < suma |P_j|
             boolean sharedSmallerOrEqualUnion,  // |P| <= |U P_j|
-            long executionTimeMillis
+            double executionTimeMillis
     ) {}
 
     public ExperimentComparisonResult runExperiment(List<DecisionTable> subtables) {
@@ -38,7 +38,7 @@ public class DistributedExperimentService {
             throw new IllegalArgumentException("Lista podtablic nie może być pusta.");
         }
 
-        long startNanos = System.nanoTime();
+        long startTime = System.nanoTime();
 
         List<String> allAttributeCodes = subtables.get(0).attributeCodes();
         List<SubtableReductSummary> localResults = new ArrayList<>(subtables.size());
@@ -71,7 +71,7 @@ public class DistributedExperimentService {
                 .map(idx -> allAttributeCodes.get(idx - 1))
                 .toList();
 
-        long elapsedMillis = (System.nanoTime() - startNanos) / 1_000_000L;
+        double executionTimeMillis = (System.nanoTime() - startTime) / 1_000_000.0;
 
         int sharedCard = shared.cardinality();
         int unionCard = unionAttributes.size();
@@ -86,7 +86,7 @@ public class DistributedExperimentService {
                 unionCard,
                 sharedCard < sumOfLocalCardinalities,
                 sharedCard <= unionCard,
-                elapsedMillis
+                executionTimeMillis
         );
     }
 }
