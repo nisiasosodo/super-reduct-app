@@ -1,10 +1,19 @@
 <script setup lang="ts">
+const emit = defineEmits<{
+  (e: 'reset'): void
+}>()
+
 </script>
 
 <template>
   <header class="app-header">
     <div class="header-inner">
-      <div class="brand">
+      <div class="brand"
+           role="button"
+           tabindex="0"
+           title="Wróć do ekranu startowego"
+           @click="emit('reset')"
+           @keydown.enter.space.prevent="emit('reset')">
         <div class="brand-logo" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
             <rect x="3" y="5" width="18" height="3" rx="1.5" fill="white" fill-opacity="0.5" />
@@ -51,6 +60,20 @@
   align-items: center;
   gap: 0.9rem;
   user-select: none;
+}
+
+.brand:hover .brand-logo {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 8px 20px -3px rgba(37, 99, 235, 0.4),
+    0 3px 8px -1px rgba(79, 70, 229, 0.25);
+}
+
+.brand:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 4px;
+  border-radius: 12px;
 }
 
 .brand-logo {

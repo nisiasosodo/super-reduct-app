@@ -1,5 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import {
+  UploadCloud,
+  FileSpreadsheet,
+  X,
+  Info,
+  AlertCircle
+} from '@lucide/vue'
 import MathFormula from './MathFormula.vue'
 import type { DatasetUploadResponse } from '../types/experiment'
 
@@ -10,16 +17,54 @@ defineProps<{
 
 const emit = defineEmits<{
   (e: 'upload', file: File): void
-  (e: 'load-example'): void
 }>()
 
+const fileInputRef = ref<HTMLInputElement | null>(null)
+const isDragging = ref(false)
+const validationError = ref<string | null>(null)
 const selectedFile = ref<File | null>(null)
 const hoveredCol = ref<string | null>(null)
+
+function triggerFileDialog(): void {
+  fileInputRef.value?.click()
+}
+
+function validateAndSetFile(file: File | undefined): void {
+  validationError.value = null
+  if (!file) return
+
+  if (!file.name.toLowerCase().endsWith('.csv')) {
+    validationError.value = 'Nieprawidłowy format pliku. Wybierz plik z rozszerzeniem .csv.'
+    selectedFile.value = null
+    return
+  }
+
+  selectedFile.value = file
+}
 
 function onFileChange(event: Event): void {
   const target = event.target as HTMLInputElement
   const files = target.files
   selectedFile.value = files && files.length > 0 ? files[0] : null
+}
+
+function onFileDrop(event: DragEvent): void {
+  isDragging.value = false
+  validateAndSetFile(event.dataTransfer?.files?.[0])
+}
+
+function clearSelectedFile(): void {
+  selectedFile.value = null
+  validationError.value = null
+  if (fileInputRef.value) {
+    fileInputRef.value.value = ''
+  }
+}
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
 }
 
 function submitUpload(): void {
@@ -31,14 +76,85 @@ function submitUpload(): void {
 
 <template>
   <section class="card">
-    <h2>1. Wczytanie i weryfikacja tablicy wejściowej (.csv)</h2>
+    <div class="upload-header">
+      <h2>1. Wczytanie i weryfikacja tablicy wejściowej (.csv)</h2>
+      <span class="format-badge">
+        <Info :size="14" />
+        <span>Ostatnia kolumna jest traktowana jako decyzja <MathFormula formula="d" /></span>
+      </span>
+    </div>
 
-    <div class="controls-row">
-      <input type="file" accept=".csv,text/csv" @change="onFileChange" />
-      <button class="btn primary" :disabled="loading || !selectedFile" @click="submitUpload">
-        Wczytaj i zweryfikuj
+    <input
+      ref="fileInputRef"
+      type="file"
+      accept=".csv,text/csv"
+      class="sr-only"
+      @change="onFileChange"
+    />
+
+    <!--drag&drop-->
+    <div
+      v-if="!selectedFile"
+      class="dropzone"
+      :class="{ 'dropzone--active': isDragging, 'dropzone--disabled': loading }"
+      role="button"
+      tabindex="0"
+      @click="triggerFileDialog"
+      @keydown.enter.space.prevent="triggerFileDialog"
+      @dragover.prevent="isDragging = true"
+      @dragleave.prevent="isDragging = false"
+      @drop.prevent="onFileDrop"
+    >
+      <div class="dropzone-icon">
+        <UploadCloud :size="26" />
+      </div>
+      <p class="dropzone-title">
+        Przeciągnij plik <strong>.csv</strong> tutaj lub <span class="dropzone-link">wybierz z dysku</span>
+      </p>
+      <p class="dropzone-hint">
+        Atrybuty warunkowe zostaną zakodowane jako <MathFormula formula="f_1, \dots, f_m" />, a duplikaty i niespójności usunięte.
+      </p>
+    </div>
+
+    <!-- karta pliku .csv -->
+    <div v-else class="selected-file-card">
+      <div class="file-info">
+        <div class="file-icon">
+          <FileSpreadsheet :size="22" />
+        </div>
+        <div class="file-meta">
+          <span class="file-name">{{ selectedFile.name }}</span>
+          <span class="file-size">{{ formatFileSize(selectedFile.size) }}</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn-icon-remove"
+        title="Usuń wybrany plik"
+        :disabled="loading"
+        @click="clearSelectedFile"
+      >
+        <X :size="18" />
       </button>
     </div>
+
+    <p v-if="validationError" class="validation-error">
+      <AlertCircle :size="16" />
+      {{ validationError }}
+    </p>
+
+    <div class="upload-actions">
+      <button
+        type="button"
+        class="btn primary"
+        :disabled="loading || !selectedFile"
+        @click="submitUpload"
+      >
+        {{ loading ? 'Przetwarzanie...' : 'Wczytaj i zweryfikuj' }}
+      </button>
+    </div>
+
 
     <div v-if="dataset" class="section-body">
       <div class="stats-grid">

@@ -21,7 +21,6 @@ const allowedPercentages = [30, 40, 50, 60] as const
 const subtableCount = ref<number>(4)
 const rowPercentage = ref<number>(30)
 const seedInput = ref<string>('')
-
 const copied = ref<boolean>(false)
 
 function submitPartition(): void {

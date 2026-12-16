@@ -18,7 +18,6 @@ const dataset = ref<DatasetUploadResponse | null>(null)
 const partitionResult = ref<PartitionResponse | null>(null)
 const inductionResult = ref<ExperimentComparisonResult | null>(null)
 
-
 async function handleUpload(file: File): Promise<void> {
   loading.value = true
   errorMessage.value = ''
