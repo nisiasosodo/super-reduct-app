@@ -6,7 +6,9 @@ import type {
   PartitionResponse
 } from '../types/experiment'
 
-const API_BASE = 'http://localhost:8080/api/datasets'
+const API_BASE = import.meta.env.PROD
+  ? '/api/datasets'
+  : 'http://localhost:8080/api/datasets'
 
 async function parseJsonResponse<T>(response: Response, fallbackMessage: string): Promise<T> {
   const data = (await response.json().catch(() => ({}))) as Partial<ApiErrorResponse> & T
